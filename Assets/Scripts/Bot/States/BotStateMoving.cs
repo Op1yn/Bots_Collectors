@@ -1,4 +1,3 @@
-using Mono.Cecil;
 using System.Collections.Generic;
 
 public class BotStateMoving : BotState
@@ -12,7 +11,7 @@ public class BotStateMoving : BotState
         Bot.Mover.Move();
         TryCarryResource();
 
-        if (Bot.Detector.IsTargetNearby(Bot.transform, Bot.Mover.TargetPosition, Bot.InteractionDistance))
+        if (Utils.IsTargetNearby(Bot.transform.position, Bot.Mover.TargetPosition, Bot.InteractionDistance))
         {
             TryingChangeState();
         }
@@ -22,13 +21,31 @@ public class BotStateMoving : BotState
 
     private void TryingChangeState()
     {
-        if ((Bot.Resource != null) && IsBaseNear())
+        if (Bot.Resource == null)
+        {
+            if (Bot.Detector.TryGetFlag(Bot.InteractionDistance, out Flag _))
+            {
+                Bot.StateMachine.ChangeState<BotStateBuilding>();
+            }
+            else if (Bot.Detector.TryGetResources(Bot.InteractionDistance, out List<Resource> resources) && Bot.Detector.TryGetSuitableResource(resources, Bot.RequiredID, out Resource resource))
+            {
+                Bot.StateMachine.ChangeState<BotStatePickingUp>();
+            }
+            else
+            {
+                if (IsBaseNear())
+                {
+                    Bot.StateMachine.ChangeState<BotStateIdle>();
+                }
+                else
+                {
+                    Bot.GoToBase();
+                }
+            }
+        }
+        else if ((Bot.Resource != null) && IsBaseNear())
         {
             Bot.StateMachine.ChangeState<BotStateUnloading>();
-        }
-        else if (Bot.Detector.TryGetResources(Bot.InteractionDistance, out List<Resource> resources) && Bot.Detector.TryGetSuitableResource(resources, Bot.Mover.TargetPosition, out Resource _))
-        {
-            Bot.StateMachine.ChangeState<BotStatePickingUp>();
         }
     }
 
@@ -43,6 +60,6 @@ public class BotStateMoving : BotState
 
     private bool IsBaseNear()
     {
-        return Bot.Detector.IsTargetNearby(Bot.transform, Bot.BasePosition, Bot.InteractionDistance);
+        return Utils.IsTargetNearby(Bot.transform.position, Bot.BasePosition.position, Bot.InteractionDistance);
     }
 }

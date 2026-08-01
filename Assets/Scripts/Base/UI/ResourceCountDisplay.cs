@@ -6,14 +6,14 @@ public class ResourceCountDisplay : MonoBehaviour
     [SerializeField] private Base _base;
     [SerializeField] private TextMeshProUGUI _resourceCount;
 
-    private void OnEnable()
+    private void Start()
     {
-        _base.ResourceCountChanged += UpdateResourceCountDisplay;
+        _base.Database.ResourceCountChanged += UpdateResourceCountDisplay;
     }
 
     private void OnDisable()
     {
-        _base.ResourceCountChanged -= UpdateResourceCountDisplay;
+        _base.Database.ResourceCountChanged -= UpdateResourceCountDisplay;
     }
 
     private void UpdateResourceCountDisplay(int resourceCount)

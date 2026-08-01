@@ -1,4 +1,3 @@
-using Mono.Cecil;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,9 +11,14 @@ public class BotStatePickingUp : BotState
     {
         _resource = null;
 
-        if (Bot.Detector.TryGetResources(Bot.InteractionDistance, out List<Resource> resources) && Bot.Detector.TryGetSuitableResource(resources, Bot.Mover.TargetPosition, out Resource resource))
+        if (Bot.Detector.TryGetResources(Bot.InteractionDistance, out List<Resource> resources) && Bot.Detector.TryGetSuitableResource(resources, Bot.RequiredID, out Resource resource))
         {
             _resource = resource;
+        }
+        else
+        {
+            Bot.GoToBase();
+            Bot.StateMachine.ChangeState<BotStateMoving>();
         }
     }
 
@@ -24,14 +28,12 @@ public class BotStatePickingUp : BotState
         {
             _resource.transform.position = Vector3.MoveTowards(_resource.transform.position, Bot.AttachmentPoint.position, Bot.LoadingUnloadingSpeed * Time.deltaTime);
 
-            if (Bot.Detector.IsTargetNearby(_resource.transform, Bot.AttachmentPoint, Bot.InteractionDistance))
+            if (Utils.IsTargetNearby(_resource.transform.position, Bot.AttachmentPoint.position, Bot.InteractionDistance))
             {
-                Bot.SetResource(_resource);
-                Bot.Mover.SetTargetPosition(Bot.BasePosition);
+                Bot.TakeResource(_resource);
+                Bot.GoToBase();
                 Bot.StateMachine.ChangeState<BotStateMoving>();
             }
         }
     }
-
-    public override void Exit() { }
 }

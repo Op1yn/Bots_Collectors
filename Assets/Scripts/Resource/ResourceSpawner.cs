@@ -16,6 +16,7 @@ public class ResourceSpawner : MonoBehaviour
     private List<Resource> _allResources;
     private Quaternion _spawnRotation = Quaternion.Euler(0, 0, 90);
     private WaitForSeconds _waiting;
+    private int _lastAssignedID = 0;
 
     public ObjectPool<Resource> Pool { get; private set; }
 
@@ -65,6 +66,7 @@ public class ResourceSpawner : MonoBehaviour
     {
         resource.transform.position = GetSpawnPosition();
         resource.transform.rotation = _spawnRotation;
+        resource.MakeAvailable();
     }
 
     private Resource InstantiateObject()
@@ -72,6 +74,7 @@ public class ResourceSpawner : MonoBehaviour
         Resource resource = Instantiate(_sample);
         _allResources.Add(resource);
         resource.Delivered += ReturnToPool;
+        resource.SetID(_lastAssignedID++);
         return resource;
     }
 

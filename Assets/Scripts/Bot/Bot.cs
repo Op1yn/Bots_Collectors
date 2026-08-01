@@ -8,10 +8,13 @@ public class Bot : MonoBehaviour
     [field: SerializeField] public Transform AttachmentPoint { get; private set; }
     [field: SerializeField] public BotDetector Detector { get; private set; }
     [field: SerializeField] public float LoadingUnloadingSpeed { get; private set; } = 3;
+    [field: SerializeField] public int RequiredID { get; private set; }
 
     private BotStateMachineFactory _botStateMachineFactory;
 
     public event Action<Transform> GotPositionOfResource;
+    public event Action<Vector3, Bot> StartedBuilding;
+    public event Action BaseBuilt;
 
     public BotStateMachine StateMachine { get; private set; }
     public bool IsAvailable { get; private set; } = true;
@@ -34,9 +37,10 @@ public class Bot : MonoBehaviour
     private void OnDisable()
     {
         GotPositionOfResource = null;
+        StartedBuilding = null;
     }
 
-    public void GoToResource(Transform resourcePosition)
+    public void GoToTargetPosition(Transform resourcePosition)
     {
         GotPositionOfResource?.Invoke(resourcePosition);
     }
@@ -46,13 +50,35 @@ public class Bot : MonoBehaviour
         BasePosition = position;
     }
 
-    public void SetResource(Resource resource)
+    public void TakeResource(Resource resource)
     {
         Resource = resource;
+    }
+
+    public void RemoveResource()
+    {
+        Resource = null;
     }
 
     public void SetIsAvailable(bool value)
     {
         IsAvailable = value;
+    }
+
+    public void NotifyConstructionStarted(Vector3 position)
+    {
+        StartedBuilding?.Invoke(position, this);
+        BaseBuilt?.Invoke();
+    }
+
+    public void GoToBase()
+    {
+        RequiredID = 0;
+        Mover.SetTargetPosition(BasePosition);
+    }
+
+    public void SetRequiredID(int ID)
+    {
+        RequiredID = ID;
     }
 }

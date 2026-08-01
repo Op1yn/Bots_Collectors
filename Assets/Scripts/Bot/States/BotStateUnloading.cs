@@ -20,10 +20,10 @@ public class BotStateUnloading : BotState
 
         if (_resourceReceiver != null)
         {
-            if (Bot.Detector.IsTargetNearby(Bot.Resource.transform, Bot.BasePosition, _resourceReceiver.AcceptanceRadius))
+            if (Utils.IsTargetNearby(Bot.Resource.transform.position, Bot.BasePosition.position, _resourceReceiver.AcceptanceRadius))
             {
                 _resourceReceiver.AcceptResource(Bot.Resource);
-                Bot.SetResource(null);
+                Bot.RemoveResource();
                 SetIdleState();
             }
         }

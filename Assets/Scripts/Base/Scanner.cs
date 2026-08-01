@@ -1,4 +1,3 @@
-using Mono.Cecil;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -16,9 +15,9 @@ public class Scanner : MonoBehaviour
     private float _scanRadius;
     private WaitForSeconds _delay;
     private Coroutine _zoneScanning;
-    private Collider[] _nearbyColliders = new Collider[100];
+    private Collider[] _nearbyColliders = new Collider[200];
 
-    public event Action<ReadOnlyCollection<Transform>> Scanned;
+    public event Action<ReadOnlyCollection<Resource>> Scanned;
 
     private void Start()
     {
@@ -37,7 +36,7 @@ public class Scanner : MonoBehaviour
     {
         while (enabled)
         {
-            List<Transform> positionsDiscoveredResources = new List<Transform>();
+            List<Resource> discoveredResources = new List<Resource>();
             int discoveredColliderCount = Physics.OverlapSphereNonAlloc(_scanningZone.bounds.center, _scanRadius, _nearbyColliders, _resourceLayerMask, QueryTriggerInteraction.Ignore);
 
             for (int i = 0; i < discoveredColliderCount; i++)
@@ -46,15 +45,15 @@ public class Scanner : MonoBehaviour
 
                 if (IsInsideScanningZone(collider, _scanningZone))
                 {
-                    if (collider.TryGetComponent(out Resource _))
+                    if (collider.TryGetComponent(out Resource resource))
                     {
-                        positionsDiscoveredResources.Add(collider.transform);
+                        discoveredResources.Add(resource);
                     }
                 }
             }
 
-            ReadOnlyCollection<Transform> ReadOnlypositionsDiscoveredResources = new ReadOnlyCollection<Transform>(positionsDiscoveredResources);
-            Scanned?.Invoke(ReadOnlypositionsDiscoveredResources);
+            ReadOnlyCollection<Resource> ReadOnlyDiscoveredResources = new ReadOnlyCollection<Resource>(discoveredResources);
+            Scanned?.Invoke(ReadOnlyDiscoveredResources);
 
             yield return _delay;
         }

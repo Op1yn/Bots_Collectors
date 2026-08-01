@@ -5,11 +5,12 @@ public class Mover : MonoBehaviour
     [SerializeField] private float _speed = 10f;
     [SerializeField] private float _rotationSpeed = 20f;
 
-    public Transform TargetPosition { get; private set; }
+    public Vector3 TargetPosition { get; private set; }
 
-    public void SetTargetPosition(Transform basePosition)
+    public void SetTargetPosition(Transform targetPosition)
     {
-        TargetPosition = basePosition;
+        if (targetPosition != null)
+            TargetPosition = targetPosition.position;
     }
 
     public void Move()
@@ -20,7 +21,7 @@ public class Mover : MonoBehaviour
 
     private void Rotate()
     {
-        Vector3 direction = TargetPosition.position - transform.position;
+        Vector3 direction = TargetPosition - transform.position;
         direction.y = 0;
 
         if (direction != null)

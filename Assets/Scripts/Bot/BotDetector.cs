@@ -5,22 +5,13 @@ public class BotDetector : MonoBehaviour
 {
     [SerializeField] private LayerMask _resourceLayerMask;
     [SerializeField] private LayerMask _baseLayerMask;
-
-    public bool IsTargetNearby(Transform position, Transform targetPosition, float interactionDistance)
-    {
-        Vector3 positionDifference = targetPosition.position - position.position;
-        float squarePositionDifference = positionDifference.sqrMagnitude;
-
-        return squarePositionDifference < interactionDistance * interactionDistance;
-    }
-
-    public bool TryGetSuitableResource(List<Resource> resources, Transform resourcePosition, out Resource resource)
+    public bool TryGetSuitableResource(List<Resource> resources, int requiredID, out Resource resource)
     {
         resource = null;
 
         for (int i = 0; i < resources.Count; i++)
         {
-            if (resources[i].transform == resourcePosition)
+            if (resources[i].ID == requiredID)
             {
                 resource = resources[i];
                 return true;
@@ -65,5 +56,24 @@ public class BotDetector : MonoBehaviour
         }
 
         return receiver != null;
+    }
+
+    public bool TryGetFlag(float interactionDistance, out Flag flag)
+    {
+        Collider[] colliders = new Collider[0];
+        flag = null;
+
+        colliders = Physics.OverlapSphere(transform.position, interactionDistance);
+
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            if (colliders[i].TryGetComponent(out Flag detectedFlag))
+            {
+                flag = detectedFlag;
+                break;
+            }
+        }
+
+        return flag != null;
     }
 }

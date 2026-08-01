@@ -8,6 +8,7 @@ public class BotStateMachineFactory
 
         _stateMachine.AddState(new BotStateIdle(bot));
         _stateMachine.AddState(new BotStateMoving(bot));
+        _stateMachine.AddState(new BotStateBuilding(bot));
         _stateMachine.AddState(new BotStatePickingUp(bot));
         _stateMachine.AddState(new BotStateUnloading(bot));
     }

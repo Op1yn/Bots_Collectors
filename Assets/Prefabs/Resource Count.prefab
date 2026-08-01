@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 9084241682163433543}
   - component: {fileID: 1786948501070167474}
   - component: {fileID: -271610442124959017}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: Resource Count
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -116,7 +116,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResourceCountDisplay
   _base: {fileID: 0}
-  _resourceCount: {fileID: 0}
+  _resourceCount: {fileID: 2097139037963883387}
 --- !u!1 &6736057951785082580
 GameObject:
   m_ObjectHideFlags: 0
@@ -128,7 +128,7 @@ GameObject:
   - component: {fileID: 7388626580309791860}
   - component: {fileID: 7992626217538621125}
   - component: {fileID: 2097139037963883387}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
